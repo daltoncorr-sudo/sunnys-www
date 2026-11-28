@@ -181,10 +181,15 @@
   on(); addEventListener('scroll', on, { passive: true });
 })();
 
-// Newsletter. Until the Kit form address is set (site.json newsletterAction), say so plainly instead of pretending to subscribe.
+// Newsletter. Until the Kit form address is set (site.json newsletterAction), nothing is sent or kept:
+// say so plainly and offer an email to info@ (with the address they typed) so nobody is lost.
 document.querySelectorAll('form.signup[data-pending]').forEach((f) => f.addEventListener('submit', (e) => {
-  e.preventDefault(); const m = f.querySelector('.signup__msg');
-  if (m) m.textContent = 'Thank you. Our mailing list opens very soon, so please check back.';
+  e.preventDefault(); const m = f.querySelector('.signup__msg'); if (!m) return;
+  const who = (f.querySelector('input[type=email]') || {}).value || '';
+  const a = document.createElement('a');
+  a.href = 'mailto:info@sunnysbookshop.com?subject=' + encodeURIComponent('Please add me to the newsletter') + '&body=' + encodeURIComponent('Please add ' + who + ' to the Sunny’s Bookshop newsletter.');
+  a.textContent = 'email info@sunnysbookshop.com';
+  m.replaceChildren('Our mailing list opens very soon. To join now, ', a, ' and we’ll add you.');
 }));
 // Kit sends new subscribers back to /newsletter?subscribed
 if (/[?&]subscribed\b/.test(location.search)) { const t = document.querySelector('.signup__thanks'); if (t) t.hidden = false; }
