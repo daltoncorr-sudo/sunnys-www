@@ -192,7 +192,9 @@ document.querySelectorAll('form.signup[data-pending]').forEach((f) => f.addEvent
   m.replaceChildren('Our mailing list opens very soon. To join now, ', a, ' and we’ll add you.');
 }));
 // Kit sends new subscribers back to /newsletter?subscribed
-if (/[?&]subscribed\b/.test(location.search)) { const t = document.querySelector('.signup__thanks'); if (t) t.hidden = false; }
+// and confirmed subscribers back to /newsletter?confirmed
+if (/[?&]subscribed\b/.test(location.search)) { const t = document.querySelector('.signup__thanks:not([data-confirmed])'); if (t) t.hidden = false; }
+if (/[?&]confirmed\b/.test(location.search)) { const t = document.querySelector('.signup__thanks[data-confirmed]'); if (t) t.hidden = false; }
 
 // Phone menu: mark the header while it is open (CSS lifts the frosted glass so the menu can fill the screen)
 document.querySelectorAll('.nav details').forEach((d) => { const head = d.closest('.site-head'); d.addEventListener('toggle', () => head && head.classList.toggle('menu-open', d.open)); });
