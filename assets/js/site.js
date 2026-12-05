@@ -199,3 +199,28 @@ if (/[?&]confirmed\b/.test(location.search)) { const t = document.querySelector(
 // Phone menu: mark the header while it is open (CSS lifts the frosted glass so the menu can fill the screen)
 document.querySelectorAll('.nav details').forEach((d) => { const head = d.closest('.site-head'); d.addEventListener('toggle', () => head && head.classList.toggle('menu-open', d.open)); });
 
+
+// Journal search: find pieces by writer or author, as you type. The names and pieces are in the page (#jp-people).
+document.querySelectorAll('.jp-find').forEach((form) => {
+  const tpl = document.getElementById('jp-people'); if (!tpl) return;
+  const people = [...tpl.content.querySelectorAll('.jp-person')];
+  const input = form.querySelector('input'); const list = form.querySelector('.jp-find__results'); const status = form.querySelector('.jp-find__status');
+  const fold = (s) => s.normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[’'`]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+  const MAX = 8;
+  const show = () => {
+    const words = fold(input.value).split(' ').filter(Boolean);
+    if (!words.length) { list.replaceChildren(); status.textContent = ''; form.classList.remove('has-results'); return; }
+    // Every word typed must start a word of the name ("nay" finds Katie Naymon; "katie n" too)
+    const hits = people.filter((p) => { const ks = p.dataset.k.split(' '); return words.every((w) => ks.some((k) => k.startsWith(w))); });
+    list.replaceChildren(...hits.slice(0, MAX).map((p) => p.cloneNode(true)));
+    form.classList.toggle('has-results', hits.length > 0);
+    const shown = Math.min(hits.length, MAX);
+    status.textContent = !hits.length ? `No writer or author by that name yet.` : hits.length > MAX ? `${hits.length} names. Showing the first ${MAX}; keep typing to narrow it down.` : `${shown} ${shown === 1 ? 'name' : 'names'}.`;
+  };
+  form.hidden = false;
+  input.addEventListener('input', show);
+  input.addEventListener('keydown', (e) => { if (e.key === 'Escape' && input.value) { e.preventDefault(); input.value = ''; show(); } });
+  // Enter (or the phone keyboard's Search key) tucks the keyboard away and leaves the results showing
+  form.addEventListener('submit', (e) => { e.preventDefault(); show(); input.blur(); });
+  if (input.value) show(); // a value the browser restored on Back
+});
